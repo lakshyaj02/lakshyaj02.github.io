@@ -95,7 +95,7 @@ page('about.html','About','About',intro,f'''
 <p>During my master's at UT Austin, I worked on block-sparse quantization and fast attention sketching. Before joining SoftBank, I interned at d-Matrix and Microsoft.</p>
 <p>In my spare time, I enjoy reading, painting, hiking, and photography.</p>
 <p>If you’d like to talk about anything related to inference and AI, feel free to message me on <a href="{linkedin}">LinkedIn</a>.</p>
-<a href="mailto:lakshyaj@utexas.edu">Email</a></article>''')
+</article>''')
 # Retain old bookmarks without serving retired pages.
 for old, destination, label in [('courses.html','about.html','About'), ('research.html','work.html','My Work')]:
     Path(old).write_text(f'''<!doctype html><html lang="en"><meta charset="utf-8">
