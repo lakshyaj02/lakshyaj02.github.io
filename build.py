@@ -58,7 +58,7 @@ for post in sorted(Path('notes').glob('*.md'), reverse=True):
 <div>{meta}<h3>{title}</h3><p>{desc}</p></div><span aria-hidden="true">↗</span></a>'''
     html = subprocess.check_output(['pandoc','-f','gfm','-t','html5','--no-highlight'],input=content,text=True)
     page(file,'Blogs',title,desc,f'''<article><a href="index.html">← All blogs</a>
-<header>{meta}<h1>{title}</h1><p>{desc}</p></header>{html}</article>''')
+<header>{meta}<h1>{title}</h1></header>{html}</article>''')
 
 if not rows:
     rows = """<div class="row"><div><small><b>Upcoming essay</b> · Scheduling</small>
