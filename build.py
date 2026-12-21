@@ -93,7 +93,8 @@ page('about.html','About','About',intro,f'''
 <article><img src="profile.jpeg" alt="{name}" width="128">
 <h1>About me</h1><p>I'm {name}. I’m an engineer working on AI infrastructure at SoftBank. {intro}</p>
 <p>During my master's at UT Austin, I worked on block-sparse quantization and fast attention sketching. Before joining SoftBank, I interned at d-Matrix and Microsoft.</p>
-<p>Away from my keyboard, I like exploring national parks and finding places to photograph the night sky.</p>
+<p>In my spare time, I enjoy reading, painting, hiking, and photography.</p>
+<p>If you’d like to talk about anything related to inference and AI, feel free to message me on <a href="{linkedin}">LinkedIn</a>.</p>
 <a href="mailto:lakshyaj@utexas.edu">Email</a></article>''')
 # Retain old bookmarks without serving retired pages.
 for old, destination, label in [('courses.html','about.html','About'), ('research.html','work.html','My Work')]:
