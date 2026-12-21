@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Understanding Traditional Inference · Lakshya Jagadish</title>
+<meta name="description" content="What search engines and databases can teach us about tail latency, admission control, and fairness in LLM serving.">
+<link rel="canonical" href="https://lakshyaj02.github.io/note-understanding-traditional-inference.html">
+<meta property="og:url" content="https://lakshyaj02.github.io/note-understanding-traditional-inference.html">
+<meta property="og:title" content="Understanding Traditional Inference · Lakshya Jagadish">
+<meta property="og:description" content="What search engines and databases can teach us about tail latency, admission control, and fairness in LLM serving.">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="site.css?v=2">
+<link rel="stylesheet" href="post.css"><script src="site.js" defer></script>
+</head><body>
+<header><a class="brand" href="index.html"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M1 20l15 8 15-8v5l-15 8L1 25zm0-7 15 8 15-8v5l-15 8L1 18zm0-2 15-9 15 9-15 8z"/></svg>Lakshya Jagadish</a>
+<nav><a href="index.html" aria-current="page">Blogs</a><a href="work.html">My Work</a><a href="about.html">About</a><a href="random.html">Random</a></nav>
+<button id="theme" aria-label="Toggle dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg></button></header>
+<main><article><a href="index.html">← All blogs</a>
+<header><small><b>Systems</b> · Dec 21, 2026</small><h1>Understanding Traditional Inference</h1><p>What search engines and databases can teach us about tail latency, admission control, and fairness in LLM serving.</p></header><p>The industry has moved at lightning speed to optimize AI workloads
+and serve LLMs to millions of users. That got me thinking about
+traditional inference serving — mainly database lookups, web searches
+and running lightweight ML models (is that even a thing anymore?). Those
+were the workloads the industry obsessed over since the dot-com boom,
+right up until Sam Altman tweeted about <a
+href="https://openai.com/index/chatgpt/">ChatGPT</a>.</p>
+<p>Looking back, though, those decades weren't wasted: the exact same
+systems principles we built for search and databases are quietly doing
+the heavy lifting behind modern LLM serving today.</p>
+<p>To understand how far we’ve come since the dot-com boom, look at
+Google Search. Everyone assumed AI chatbots would kill it. Instead,
+Google still accounts for <a
+href="https://gs.statcounter.com/search-engine-market-share/worldwide">roughly
+90% of search engine referrals worldwide</a>, even as its own <a
+href="https://blog.google/innovation-and-ai/products/gemini-app/one-billion-monthly-users/">Gemini
+app reached a billion monthly users</a> and AI summaries made their way
+into Search.</p>
+<h2 id="the-tail-at-scale">The Tail at Scale</h2>
+<p>Large services need to be predictably responsive, even when some of
+their components are slow. Jeff Dean and Luiz André Barroso call this
+<strong>tail tolerance</strong> in <a
+href="https://research.google/pubs/the-tail-at-scale/">The Tail at
+Scale</a>.</p>
+<p>If one query hits 100 servers and needs every response, even a 1%
+chance of a slow response from each server means the overall request is
+slow more than half the time. Assuming independent delays, the
+probability is <strong>1 − 0.99¹⁰⁰ ≈ 63.4%</strong>.</p>
+<div class="flow"><span>Search query</span> → <span>Fan out to shards</span> → <span>Merge results</span> → <span>Respond</span></div>
+
+<p>For a read that’s safe to duplicate, we can send a second copy to
+another replica when the first is slow and take whichever response
+arrives first. This technique is known as <strong>hedging</strong>.
+Waiting until the 95th percentile of the expected latency before issuing
+a hedge limits the extra work.</p>
+<p>An alternative is to probe the remote queues and send the request to
+the least loaded server. This can be less effective since these
+workloads can change in milliseconds and request times can be difficult
+to estimate due to underlying system and hardware variability.</p>
+<p>We are not only bottlenecked by hardware, but also by data topology.
+Static assignment of a partition of data is not sufficient since the
+performance of underlying machines is not constant, and outliers in the
+assignment of items to partitions can cause data-induced load
+imbalances. Imagine assigning 20 micro-partitions to each machine. A
+machine can now shed roughly 5% of its data at a time, assuming equal
+partition sizes. Moving one of those partitions takes about a twentieth
+of the time it would take to move the entire shard at the same transfer
+rate.</p>
+<p>One could enhance this algorithm by adding a prediction layer that
+decides which hotspot partitions likely cause load imbalances and
+replicate them across multiple machines without having to move the
+requests across micro-partitions. This algorithm would of course be
+influenced by various factors such as geography, trends and
+language.</p>
+<p>What happens when we want to serve an untested code path? Canary
+requests enable this by sending a request to the root server, which
+passes it on to one or two leaf servers. They also guard against
+poison-pill queries (rare inputs that trigger a latent bug and would
+otherwise crash every leaf server at once). The remaining servers are
+only queried when the root gets a successful response.</p>
+<p>We now have a good sense of the edge cases to think about when
+serving search queries. What happens when the bottleneck is the database
+itself?</p>
+<h2 id="database-query-and-admission-control">Database Query and
+Admission Control</h2>
+<p>When searching terabytes of data, lookups need to be almost
+instantaneous. But a database doesn’t know the exact cost of a query
+before execution. One approach is to estimate it from the query plan and
+the historical behavior of queries with that shape.</p>
+<p><strong>Admission control</strong> decides whether the system can
+take on that work. During traffic spikes, even a few expensive
+analytical queries can exhaust resources, crowd out other tenants, and
+trigger retry storms.</p>
+<div class="flow"><span>Classify</span> → <span>Estimate cost</span> → <span>Check budget</span> → <span>Admit, queue, throttle, or reject</span></div>
+
+<h3 id="a-leaky-bucket-in-action">A Leaky Bucket in Action</h3>
+<p>A leaky bucket needs just two stored values — how full it was the
+last time someone looked and when that happened.</p>
+<p>Suppose a database assigns a tenant a bucket with a capacity of 100
+cost units and a drain rate of 10 units per second. No background timer
+is needed. The system only checks the two stored values as a query
+arrives.</p>
+<p>Imagine the bucket's last recorded state was 80 units full at
+12:00:00. Two seconds later, at 12:00:02, a sudden burst of two queries
+hits:</p>
+<ol type="1">
+<li><p>Calculate the leak: In 2 seconds at 10 units/sec, 20 units have
+drained. The current level drops from 80 to 60 units.</p></li>
+<li><p>Query A arrives (estimated cost: 35 units): Adding 35 brings the
+bucket to 95 units — under the 100-unit cap. The query is admitted, and
+the state updates to (95 units, 12:00:02).</p></li>
+<li><p>Query B arrives immediately after (estimated cost: 20 units):
+Adding 20 would push the bucket to 115 units, overflowing the cap.
+Admission Control rejects (or throttles) Query B, protecting the
+database until the bucket drains enough to make room.</p></li>
+</ol>
+<p>Admission control can also use concurrency limits, bounded queues,
+token buckets, cost-based gating, priority scheduling, and load
+shedding.</p>
+<p>This brings us back to our basic software engineering principles of
+understanding how token buckets, priority queues and load shedding in a
+production proxy work.</p>
+<h2 id="database-optimization-strategies">Database Optimization
+Strategies</h2>
+<p>Once a query gets past admission control, the final action, which is
+the lookup, also needs to be highly optimized when dealing with millions
+of queries. There is endless literature on this topic (by itself this
+can be a whole dissertation topic), but I am picking out some of the
+most impactful strategies and likening each of them to concepts we now
+use heavily in production inference systems. It's a useful lens:
+traditional serving and LLM serving are often solving the exact same
+bottlenecks in new clothes.</p>
+<p><strong>Data structures.</strong> Choosing between a B-tree and an
+LSM-tree means thinking about the balance of reads and writes. In
+inference, the choice of data structure also depends on the workload. <a
+href="https://arxiv.org/abs/2309.06180">PagedAttention in vLLM</a>
+manages KV cache memory in blocks to reduce fragmentation. <a
+href="https://arxiv.org/abs/2312.07104">RadixAttention in SGLang</a>
+uses a radix tree to find reusable prompt prefixes.</p>
+<p><strong>Caching.</strong> Redis and Memcached help avoid repeated
+database work. Prefix caching skips prefill for an identical prompt
+prefix. Semantic caching goes further by reusing an answer for a similar
+query when the application can tolerate that approximation.</p>
+<p><strong>Denormalization.</strong> A database can store a precomputed
+result to avoid repeated joins. An agent can similarly keep a
+ready-to-use summary of its state instead of rebuilding context from the
+full history on every step.</p>
+<p><strong>Sharding.</strong> Databases distribute data across servers.
+Tensor and pipeline parallelism distribute a model across GPUs. Unlike a
+lookup that may touch just one shard, a single token can require all the
+GPUs to communicate.</p>
+<p><strong>Event sourcing.</strong> Recording state changes as events
+makes it possible to reconstruct a system’s history. An agent can log
+prompts, tool calls, results, and state transitions to resume a
+long-running workflow.</p>
+<p><strong>Replication.</strong> Read replicas take traffic off the
+primary database. In inference, keeping copies of frequently reused KV
+cache blocks on other workers can make a new worker useful sooner, at
+the cost of extra memory and transfer bandwidth.</p>
+<p><strong>Availability.</strong> When scaling down an inference
+service, we can stop admitting new requests to a departing worker,
+reroute incoming traffic, and let active generations finish. This is
+graceful draining, a different problem from the consistency and
+availability trade-off during a network partition.</p>
+<h2 id="multi-resource-fairness">Multi-resource Fairness</h2>
+<p>When running agentic workloads, we use resources across CPUs, GPUs,
+memory bandwidth, disk I/O and network bandwidth simultaneously. This
+shift from single resource (like CPU time) to heterogeneous resources
+introduces various principles to monitor usage. <a
+href="https://www.usenix.org/legacy/event/nsdi11/tech/full_papers/Ghodsi.pdf">Dominant
+Resource Fairness (DRF)</a> generalizes max-min fairness by considering
+each user’s largest share of any resource. If I use 10% of the CPU
+capacity and 40% of the GPU capacity, my dominant share is 40%. Under
+its standard assumptions, DRF provides sharing incentives,
+strategy-proofness, envy-freeness, and Pareto efficiency.</p>
+<p>GPUs complicate fairness. The basic DRF model assumes divisible
+resources and fixed resource requirements per task. In disaggregated
+inference, prefill and decode can have very different resource
+demands.</p>
+<ol type="1">
+<li><p><strong>Hardware choice.</strong> A scheduler can sometimes
+substitute one accelerator type for another, but the resulting
+throughput depends on the workload.</p></li>
+<li><p><strong>Gang scheduling.</strong> CPU time can be sliced. A model
+split across several GPUs may need all of them available
+together.</p></li>
+<li><p><strong>Topology.</strong> Fair schedulers must account for
+interconnects such as NVLink and inter-node InfiniBand, as well as KV
+cache placement across memory tiers.</p></li>
+<li><p><strong>Timescale.</strong> A training run can last days or
+weeks. Inference schedulers may need to make a new batching decision
+every few milliseconds. Scheduling overhead that looks negligible during
+training can become a visible pause between tokens.</p></li>
+</ol>
+<h3 id="training-vs-inference-fairness-at-a-glance">Training vs.
+Inference Fairness at a Glance</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Dimension</th>
+<th>Training</th>
+<th>Interactive inference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Unit of work</td>
+<td>Job or training step</td>
+<td>Request or token</td>
+</tr>
+<tr class="even">
+<td>Scheduling decision</td>
+<td>Allocate workers to jobs</td>
+<td>Admit requests and form batches</td>
+</tr>
+<tr class="odd">
+<td>State to preserve</td>
+<td>Parameters and optimizer state</td>
+<td>KV cache and generation state</td>
+</tr>
+<tr class="even">
+<td>What users notice</td>
+<td>Time to completion</td>
+<td>Time to first token and gaps between tokens</td>
+</tr>
+</tbody>
+</table>
+<h2 id="whats-next">What’s Next?</h2>
+<p>Moving forward, I'll walk through the fundamentals of LLM inference
+and look at how the largest inference providers are squeezing every
+ounce of performance out of GPUs while keeping costs low. This is an
+exciting journey for me as well — I hope you come along for the
+ride!</p>
+</article></main>
+<footer>© Lakshya Jagadish<a href="https://github.com/lakshyaj02">GitHub ↗</a><a href="https://www.linkedin.com/in/lakshya-jagadish-83b083209/">LinkedIn ↗</a></footer>
+</body></html>

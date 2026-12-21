@@ -20,6 +20,8 @@ def page(file, active, title, summary, body):
     title = escape(title) + ' · ' + name
     summary = escape(summary)
     work_style = '<link rel="stylesheet" href="work.css">' if file == 'work.html' else ''
+    if file.startswith('note-'):
+        work_style = '<link rel="stylesheet" href="post.css">'
     Path(file).write_text(f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
