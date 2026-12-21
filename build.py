@@ -9,7 +9,7 @@ github = 'https://github.com/lakshyaj02'
 linkedin = 'https://www.linkedin.com/in/lakshya-jagadish-83b083209/'
 name = 'Lakshya Jagadish'
 intro = 'I write about LLM inference, GPU performance, and the systems that serve models at scale.'
-nav = {'Blogs':'index.html','My Work':'research.html','About':'about.html','Random':'random.html'}
+nav = {'Blogs':'index.html','My Work':'work.html','About':'about.html','Random':'random.html'}
 
 def page(file, active, title, summary, body):
     links = ''
@@ -30,7 +30,7 @@ def page(file, active, title, summary, body):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{summary}">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=2">
 <script src="site.js" defer></script>
 </head><body>
 <header><a class="brand" href="index.html"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M1 20l15 8 15-8v5l-15 8L1 25zm0-7 15 8 15-8v5l-15 8L1 18zm0-2 15-9 15 9-15 8z"/></svg>{name}</a>
@@ -68,27 +68,39 @@ page('index.html','Blogs','Inference notes',intro,f'''
 <canvas width="1100" height="600" aria-hidden="true"></canvas></section>
 <section><div class="bar"><h2>Blogs</h2><div id="filters" hidden><button aria-pressed="true">All</button>{filters}</div></div>
 {rows}</section>''')
-page('research.html','My Work','My Work','Papers and reports on reinforcement learning and networking.','''
-<article><h1>My Work</h1>
-<h2>LLM serving at SoftBank</h2>
-<p>I work on deploying models across GPU clusters. My work includes integrating vLLM with NVIDIA Dynamo and improving how inference services recover from failures.</p>
-<h2>Efficient inference at UT Austin</h2>
-<p>My graduate work explored block-sparse quantization and fast attention sketching.</p>
-<hr><h2>Earlier research</h2>
-<h2>Multi Agent DeepRL based Joint Power and Subchannel Allocation in IAB Networks</h2>
-<p>L. Jagadish, B. Sarma, R. Manivasakan<br>ECCS 2023 · Vienna, Austria</p>
-<a href="https://ieeexplore.ieee.org/abstract/document/10295504">Read paper ↗</a>
-<h2>RL-Based Algorithm for Input Queued Switches in Heavy Traffic: An Empirical Study</h2>
-<p>L. Jagadish, P. Jhunjunwala, S. Maguluri · 2022</p>
-<a href="docs/GT_Project_Report.pdf">Read report (PDF) ↗</a></article>''')
+page('work.html','My Work','My Work','LLM serving, efficient inference and networking research.','''
+<section class="hero work"><small>ENGINEERING &amp; RESEARCH</small>
+<h1>My <i>work.</i></h1>
+<p>From wireless networks to serving language models at scale.</p>
+<canvas width="2200" height="240" aria-hidden="true"></canvas></section>
+<section><div class="bar"><h2>ML systems</h2></div>
+<div class="row"><div><small><b>SoftBank</b> · AI infrastructure</small>
+<h3>Serving language models across GPU clusters</h3>
+<p>I integrate vLLM with NVIDIA Dynamo and work on how inference services recover from failures.</p></div></div>
+<div class="row"><div><small><b>UT Austin</b> · Graduate research</small>
+<h3>Efficient inference</h3>
+<p>I studied block-sparse quantization and fast attention sketching during my master’s.</p></div></div></section>
+<section><div class="bar"><h2>Selected research</h2></div>
+<a class="row" href="https://arxiv.org/abs/2309.00144"><div>
+<small><b>Read on arXiv</b> · 2023</small>
+<h3>Multi Agent DeepRL based Joint Power and Subchannel Allocation in IAB Networks</h3>
+<p>L. Jagadish, B. Sarma, R. Manivasakan</p></div><span aria-hidden="true">↗</span></a>
+<a class="row" href="docs/GT_Project_Report.pdf"><div>
+<small><b>Read report (PDF)</b> · 2022</small>
+<h3>RL-Based Algorithm for Input Queued Switches in Heavy Traffic: An Empirical Study</h3>
+<p>L. Jagadish, P. Jhunjunwala, S. Maguluri</p></div><span aria-hidden="true">↗</span></a></section>''')
 page('about.html','About','About',intro,f'''
 <article><img src="profile.jpeg" alt="{name}" width="128">
 <h1>About me</h1><p>I'm {name}. I’m an engineer working on AI infrastructure at SoftBank. {intro}</p>
 <p>During my master's at UT Austin, I worked on block-sparse quantization and fast attention sketching. Before joining SoftBank, I interned at d-Matrix and Microsoft.</p>
 <p>Away from my keyboard, I like exploring national parks and finding places to photograph the night sky.</p>
-<a href="courses.html">Coursework</a> · <a href="mailto:lakshyaj@utexas.edu">Email</a></article>''')
-page('courses.html','About','Coursework','Graduate and undergraduate courses.',
-      '<article><a href="about.html">← About</a><h1>Coursework</h1>'+Path('courses.inc').read_text()+'</article>')
+<a href="mailto:lakshyaj@utexas.edu">Email</a></article>''')
+# Retain old bookmarks without serving retired pages.
+for old, destination, label in [('courses.html','about.html','About'), ('research.html','work.html','My Work')]:
+    Path(old).write_text(f'''<!doctype html><html lang="en"><meta charset="utf-8">
+<meta http-equiv="refresh" content="0;url={destination}">
+<link rel="canonical" href="{site}{destination}"><title>{label}</title>
+<a href="{destination}">{label}</a></html>''')
 
 page('random.html','Random','Random','Notes beyond engineering.','''
 <article><h1>Random</h1>
