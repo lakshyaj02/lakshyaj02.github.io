@@ -73,12 +73,15 @@ page('work.html','My Work','My Work','LLM serving, efficient inference and netwo
 <div class="portfolio">
 <h1>My Work</h1>
 <section><h2>Experience</h2><div>
-<h3>SoftBank</h3><small>AI infrastructure</small>
-<p>I integrate vLLM with NVIDIA Dynamo to serve language models across GPU clusters. I also work on how inference services recover from failures.</p>
+<h3>SoftBank</h3><small>Inference as a Service (IaaS)</small>
+<p>I build the systems that deploy and serve models for SoftBank’s Inference as a Service offering on <a href="https://infrinia.ai/">Infrinia</a>. I focus on making deployments reliable and keeping model endpoints available through failures so we meet our service-level objectives (SLOs).</p>
 <h3>UT Austin</h3><small>Graduate research</small>
 <p>During my master’s, I studied block-sparse quantization and fast attention sketching for efficient inference.</p>
 </div></section>
 <section><h2>Publications<br> &amp; reports</h2><div>
+<h3>Efficient quantization techniques for Large Language Models</h3>
+<p>Lakshya Jagadish · Master’s report, UT Austin · May 2025</p>
+<a href="https://repositories.lib.utexas.edu/items/c7592c5c-f605-48a1-931e-4937e4ad13b2">Texas ScholarWorks ↗</a> · <a href="https://repositories.lib.utexas.edu/bitstreams/91ee82d5-1782-4db2-bb12-34a330358f27/download">Download report (PDF)</a>
 <h3>Multi Agent DeepRL based Joint Power and Subchannel Allocation in IAB Networks</h3>
 <p>L. Jagadish, B. Sarma, R. Manivasakan · 2023</p>
 <a href="https://arxiv.org/abs/2309.00144">Read on arXiv ↗</a>
