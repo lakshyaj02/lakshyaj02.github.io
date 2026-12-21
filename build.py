@@ -19,6 +19,7 @@ def page(file, active, title, summary, body):
     url = site + (file if file != 'index.html' else '')
     title = escape(title) + ' · ' + name
     summary = escape(summary)
+    work_style = '<link rel="stylesheet" href="work.css">' if file == 'work.html' else ''
     Path(file).write_text(f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
@@ -31,7 +32,7 @@ def page(file, active, title, summary, body):
 <meta property="og:description" content="{summary}">
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="site.css?v=2">
-<script src="site.js" defer></script>
+{work_style}<script src="site.js" defer></script>
 </head><body>
 <header><a class="brand" href="index.html"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M1 20l15 8 15-8v5l-15 8L1 25zm0-7 15 8 15-8v5l-15 8L1 18zm0-2 15-9 15 9-15 8z"/></svg>{name}</a>
 <nav>{links}</nav>
@@ -69,26 +70,22 @@ page('index.html','Blogs','Inference notes',intro,f'''
 <section><div class="bar"><h2>Blogs</h2><div id="filters" hidden><button aria-pressed="true">All</button>{filters}</div></div>
 {rows}</section>''')
 page('work.html','My Work','My Work','LLM serving, efficient inference and networking research.','''
-<section class="hero work"><small>ENGINEERING &amp; RESEARCH</small>
-<h1>My <i>work.</i></h1>
-<p>From wireless networks to serving language models at scale.</p>
-<canvas width="2200" height="240" aria-hidden="true"></canvas></section>
-<section><div class="bar"><h2>ML systems</h2></div>
-<div class="row"><div><small><b>SoftBank</b> · AI infrastructure</small>
-<h3>Serving language models across GPU clusters</h3>
-<p>I integrate vLLM with NVIDIA Dynamo and work on how inference services recover from failures.</p></div></div>
-<div class="row"><div><small><b>UT Austin</b> · Graduate research</small>
-<h3>Efficient inference</h3>
-<p>I studied block-sparse quantization and fast attention sketching during my master’s.</p></div></div></section>
-<section><div class="bar"><h2>Selected research</h2></div>
-<a class="row" href="https://arxiv.org/abs/2309.00144"><div>
-<small><b>Read on arXiv</b> · 2023</small>
+<div class="portfolio">
+<h1>My Work</h1>
+<section><h2>Experience</h2><div>
+<h3>SoftBank</h3><small>AI infrastructure</small>
+<p>I integrate vLLM with NVIDIA Dynamo to serve language models across GPU clusters. I also work on how inference services recover from failures.</p>
+<h3>UT Austin</h3><small>Graduate research</small>
+<p>During my master’s, I studied block-sparse quantization and fast attention sketching for efficient inference.</p>
+</div></section>
+<section><h2>Publications<br> &amp; reports</h2><div>
 <h3>Multi Agent DeepRL based Joint Power and Subchannel Allocation in IAB Networks</h3>
-<p>L. Jagadish, B. Sarma, R. Manivasakan</p></div><span aria-hidden="true">↗</span></a>
-<a class="row" href="docs/GT_Project_Report.pdf"><div>
-<small><b>Read report (PDF)</b> · 2022</small>
+<p>L. Jagadish, B. Sarma, R. Manivasakan · 2023</p>
+<a href="https://arxiv.org/abs/2309.00144">Read on arXiv ↗</a>
 <h3>RL-Based Algorithm for Input Queued Switches in Heavy Traffic: An Empirical Study</h3>
-<p>L. Jagadish, P. Jhunjunwala, S. Maguluri</p></div><span aria-hidden="true">↗</span></a></section>''')
+<p>L. Jagadish, P. Jhunjunwala, S. Maguluri · 2022</p>
+<a href="docs/GT_Project_Report.pdf">Read report (PDF) ↗</a>
+</div></section></div>''')
 page('about.html','About','About',intro,f'''
 <article><img src="profile.jpeg" alt="{name}" width="128">
 <h1>About me</h1><p>I'm {name}. I’m an engineer working on AI infrastructure at SoftBank. {intro}</p>
