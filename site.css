@@ -58,8 +58,8 @@ footer{font-size:12px;gap:10px}
 }
 
 body{transition:color .15s,background .15s}
-html:root{--blue:#a43a20;--bg:#f7f1e5;--ink:#342921;--muted:#67594e;--line:#cbbba9;--wash:#f0dfca}
-html:root.dark{--bg:#211912;--ink:#fff3e2;--blue:#ffa181;--line:#654f41;--wash:#482f22;--muted:#d7c4b5}
+html:root{--bg:#f7f1e5;--ink:#253f35;--muted:#5b6053;--line:#cbc5b0;--blue:#316453;--wash:#e6e7d5;--accent:#aa4d28}
+html:root.dark{--bg:#25251d;--ink:#f6efdc;--muted:#cdc8b7;--line:#545746;--blue:#93c8ae;--wash:#374337;--accent:#efa17b}
 .brand,.row h3{font:normal 30px Georgia;letter-spacing:-.04em}
 .brand svg,.hero small:before{display:none}
 body>header{border-bottom:3px double var(--ink)}
@@ -95,3 +95,5 @@ main{counter-reset:entry}
  .row{gap:10px}
  .row:before{margin-right:0}
 }
+
+small b,.row:before,nav a[aria-current],.hero small{color:var(--accent)}

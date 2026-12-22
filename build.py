@@ -42,7 +42,7 @@ def page(file, active, title, summary, body, preview=None):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{summary}">
 <meta name="twitter:card" content="{'summary_large_image' if preview else 'summary'}">
-<link rel="stylesheet" href="site.css?v=2">
+<link rel="stylesheet" href="site.css?v=3">
 {work_style}<script src="site.js" defer></script>
 </head><body>
 <header><a class="brand" href="index.html"><img src="assets/brand/lj.png" width="32" height="32" alt="" style="border-radius:7px">{name}</a>
