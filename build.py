@@ -11,7 +11,7 @@ name = 'Lakshya Jagadish'
 intro = 'I write about LLM inference, GPU performance, and the systems that serve models at scale.'
 nav = {'Blogs':'index.html','My Work':'work.html','About':'about.html','Random':'random.html'}
 
-def page(file, active, title, summary, body):
+def page(file, active, title, summary, body, preview=None):
     links = ''
     for label, url in nav.items():
         current = ' aria-current="page"' if active == label else ''
@@ -22,6 +22,13 @@ def page(file, active, title, summary, body):
     work_style = '<link rel="stylesheet" href="work.css">' if file == 'work.html' else ''
     if file.startswith('note-'):
         work_style = '<link rel="stylesheet" href="post.css">'
+    if preview:
+        work_style += f"""
+<meta property="og:type" content="article">
+<meta property="og:image" content="{site}{preview}">
+<meta name="twitter:image" content="{site}{preview}">
+<meta name="author" content="{name}">
+"""
     Path(file).write_text(f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
@@ -32,7 +39,7 @@ def page(file, active, title, summary, body):
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{summary}">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="{'summary_large_image' if preview else 'summary'}">
 <link rel="stylesheet" href="site.css?v=2">
 {work_style}<script src="site.js" defer></script>
 </head><body>
@@ -50,15 +57,18 @@ for post in sorted(Path('notes').glob('*.md'), reverse=True):
     stamp, slug = post.stem.split('_',1)
     topic,title,desc,content = post.read_text().split('\n',3)
     when = 'Sample' if stamp.startswith('0000') else date.fromisoformat(stamp).strftime('%b %d, %Y')
+    raw_title, raw_desc = title, desc
     title,desc,topic = map(escape,(title,desc,topic))
     topics[topic] = True
     file = 'note-' + slug + '.html'
     meta = f'<small><b>{topic}</b> · {when}</small>'
     rows += f'''<a class="row" data-topic="{topic}" href="{file}">
 <div>{meta}<h3>{title}</h3><p>{desc}</p></div><span aria-hidden="true">↗</span></a>'''
-    html = subprocess.check_output(['pandoc','-f','gfm','-t','html5','--no-highlight'],input=content,text=True)
-    page(file,'Blogs',title,desc,f'''<article><a href="index.html">← All blogs</a>
-<header>{meta}<h1>{title}</h1></header>{html}</article>''')
+    preview = f'assets/{slug}/social.png'
+    options = ['--mathml'] if Path(preview).is_file() else []
+    html = subprocess.check_output(['pandoc','-f','gfm','-t','html5','--no-highlight',*options],input=content,text=True)
+    page(file,'Blogs',raw_title,raw_desc,f'''<article><a href="index.html">← All blogs</a>
+<header>{meta}<h1>{title}</h1></header>{html}</article>''', preview if Path(preview).is_file() else None)
 
 if not rows:
     rows = """<div class="row"><div><small><b>Upcoming essay</b> · Scheduling</small>
