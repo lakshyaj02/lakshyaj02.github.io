@@ -87,7 +87,7 @@ page('work.html','My Work','My Work','LLM serving, efficient inference and netwo
 <div class="portfolio">
 <h1>My Work</h1>
 <section><h2>Experience</h2><div>
-<h3>SoftBank</h3><small>Inference as a Service (IaaS)</small>
+<h3>SoftBank</h3><small>Software engineer (inference)</small>
 <p>I build the systems that deploy and serve models for SoftBank’s Inference as a Service offering on <a href="https://infrinia.ai/">Infrinia</a>. I focus on making deployments reliable and keeping model endpoints available through failures so we meet our service-level objectives (SLOs).</p>
 <h3>UT Austin</h3><small>Graduate research</small>
 <p>During my master’s, I studied block-sparse quantization and fast attention sketching for efficient inference.</p>
