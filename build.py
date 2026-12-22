@@ -32,8 +32,8 @@ def page(file, active, title, summary, body, preview=None):
     Path(file).write_text(f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
-<link rel="icon" href="assets/brand/lj.ico">
-<link rel="apple-touch-icon" href="assets/brand/lj.png">
+<link rel="icon" href="assets/brand/lj.ico?v=fern">
+<link rel="apple-touch-icon" href="assets/brand/lj.png?v=fern">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{summary}">
@@ -45,7 +45,7 @@ def page(file, active, title, summary, body, preview=None):
 <link rel="stylesheet" href="site.css?v=3">
 {work_style}<script src="site.js" defer></script>
 </head><body>
-<header><a class="brand" href="index.html"><img src="assets/brand/lj.png" width="32" height="32" alt="" style="border-radius:7px">{name}</a>
+<header><a class="brand" href="index.html"><img src="assets/brand/lj.png?v=fern" width="32" height="32" alt="" style="border-radius:7px">{name}</a>
 <nav>{links}</nav>
 <button id="theme" aria-label="Toggle dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg></button></header>
 <main>{body}</main>
@@ -113,8 +113,8 @@ page('about.html','About','About',intro,f'''
 # Retain old bookmarks without serving retired pages.
 for old, destination, label in [('courses.html','about.html','About'), ('research.html','work.html','My Work')]:
     Path(old).write_text(f'''<!doctype html><html lang="en"><meta charset="utf-8">
-<link rel="icon" href="assets/brand/lj.ico">
-<link rel="apple-touch-icon" href="assets/brand/lj.png">
+<link rel="icon" href="assets/brand/lj.ico?v=fern">
+<link rel="apple-touch-icon" href="assets/brand/lj.png?v=fern">
 <meta http-equiv="refresh" content="0;url={destination}">
 <link rel="canonical" href="{site}{destination}"><title>{label}</title>
 <a href="{destination}">{label}</a></html>''')
