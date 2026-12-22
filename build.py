@@ -78,7 +78,7 @@ if not rows:
 <p>How serving a stream of tokens changes the scheduling problem compared with a database query or a web search.</p></div></div>"""
 filters = ''.join(f'<button aria-pressed="false">{t}</button>' for t in topics)
 page('index.html','Blogs','Inference notes',intro,f'''
-<section class="hero"><div><small>ML SYSTEMS BLOG</small>
+<section class="hero"><div><small>AI SYSTEMS BLOG</small>
 <h1>Inference <i>notes.</i></h1><p>{intro}</p></div>
 <canvas width="1100" height="600" aria-hidden="true"></canvas></section>
 <section><div class="bar"><h2>Blogs</h2><div id="filters" hidden><button aria-pressed="true">All</button>{filters}</div></div>
@@ -89,7 +89,7 @@ page('work.html','My Work','My Work','LLM serving, efficient inference and netwo
 <section><h2>Experience</h2><div>
 <h3>SoftBank</h3><small>Software engineer (inference)</small>
 <p>I build the systems that deploy and serve models for SoftBank’s Inference as a Service offering on <a href="https://infrinia.ai/">Infrinia</a>. I focus on making deployments reliable and keeping model endpoints available through failures so we meet our service-level objectives (SLOs).</p>
-<h3>UT Austin</h3><small>Graduate research</small>
+<h3>UT Austin</h3><small>Graduate Research Assistant</small>
 <p>During my master’s, I studied block-sparse quantization and fast attention sketching for efficient inference.</p>
 </div></section>
 <section><h2>Publications<br> &amp; reports</h2><div>
